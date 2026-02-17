@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAIBA Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --teal:#0e9b8a; --teal-light:#0fc7b2; --gold:#c9a84c; --gold-light:#f0c060; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Raleway',sans-serif; background:#080f1e; color:#e8f0ff; height:100vh; overflow:hidden; }
+.deck { width:100vw; height:100vh; position:relative; }
+/* COVER SPECIFIC */
+.slide-cover { padding:0 !important; }
+.slide-cover::before, .slide-cover::after { display:none; }
+.bg-pattern { position:absolute; inset:0; background:radial-gradient(ellipse at 20% 50%,rgba(14,155,138,.12) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(30,87,153,.18) 0%,transparent 55%),radial-gradient(ellipse at 60% 80%,rgba(201,168,76,.07) 0%,transparent 50%),linear-gradient(135deg,#060e1e 0%,#080f1e 40%,#0d1f3c 100%); z-index:0; }
+.bg-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(30,87,153,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(30,87,153,.06) 1px,transparent 1px); background-size:60px 60px; z-index:0; }
+.corner-accent { position:absolute; width:200px; height:200px; z-index:1; }
+.corner-accent.top-left { top:0; left:0; border-top:3px solid var(--teal); border-left:3px solid var(--teal); opacity:.5; }
+.corner-accent.bottom-right { bottom:0; right:0; border-bottom:3px solid var(--gold); border-right:3px solid var(--gold); opacity:.4; }
+.cover-orb { position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; }
+.orb1 { width:500px; height:500px; background:radial-gradient(circle,rgba(14,155,138,.12),transparent 70%); top:-100px; left:-100px; }
+.orb2 { width:400px; height:400px; background:radial-gradient(circle,rgba(201,168,76,.09),transparent 70%); bottom:-80px; right:-80px; }
+.particle { position:absolute; border-radius:50%; pointer-events:none; animation:float linear infinite; z-index:0; opacity:0; }
+@keyframes float { 0%{transform:translateY(110vh);opacity:0} 5%{opacity:1} 95%{opacity:.6} 100%{transform:translateY(-10vh) translateX(40px);opacity:0} }
+.logos-row { position:absolute; top:30px; left:0; right:0; display:flex; justify-content:space-between; padding:0 50px; z-index:10; }
+.logo-box { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px 18px; display:flex; align-items:center; backdrop-filter:blur(10px); }
+.logo-box img { height:54px; width:auto; object-fit:contain; filter:brightness(1.1); }
+.slide-content { position:relative; z-index:2; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:40px 80px; }
+.cover-center { text-align:center; margin-top:20px; }
+.cover-tagline { font-family:'Cinzel',serif; font-size:14px; letter-spacing:6px; color:var(--teal-light); text-transform:uppercase; margin-bottom:22px; opacity:.85; }
+.cover-title-main { font-family:'Cinzel',serif; font-size:clamp(36px,6.5vw,86px); font-weight:900; line-height:1.05; color:#e8f0ff; text-shadow:0 0 60px rgba(14,155,138,.3); margin-bottom:8px; }
+.cover-title-main span { color:var(--teal-light); }
+.cover-subtitle { font-size:clamp(18px,2.6vw,32px); font-weight:300; color:var(--gold-light); letter-spacing:3px; margin-bottom:30px; font-style:italic; }
+.cover-divider { width:120px; height:2px; background:linear-gradient(90deg,transparent,var(--teal),var(--gold),transparent); margin:0 auto 28px; }
+.cover-desc { font-size:clamp(13px,1.5vw,18px); color:#a8b8d8; letter-spacing:2px; text-transform:uppercase; font-weight:600; }
+.cover-desc span { color:var(--gold); }
+.cover-year-badge { margin-top:28px; display:inline-flex; align-items:center; gap:12px; background:linear-gradient(135deg,rgba(14,155,138,.15),rgba(30,87,153,.2)); border:1px solid rgba(14,155,138,.3); border-radius:40px; padding:12px 34px; font-size:15px; font-weight:700; letter-spacing:3px; color:var(--teal-light); }
+
+.slide {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  justify-content:center; align-items:center;
+  padding:60px 80px;
+  opacity:0; pointer-events:none;
+  transform:translateX(60px);
+  transition:opacity .6s ease, transform .6s ease;
+  background:radial-gradient(ellipse at 30% 40%, rgba(14,155,138,.1) 0%, transparent 55%),
+             radial-gradient(ellipse at 75% 70%, rgba(20,60,130,.15) 0%, transparent 55%), #080f1e;
+}
+.slide.active { opacity:1; pointer-events:all; transform:translateX(0); }
+.slide.out { opacity:0; transform:translateX(-60px); transition:opacity .4s, transform .4s; }
+
+.slide::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(rgba(14,155,138,.04) 1px,transparent 1px),
+             linear-gradient(90deg,rgba(14,155,138,.04) 1px,transparent 1px);
+  background-size:55px 55px; pointer-events:none;
+}
+.slide::after {
+  content:''; position:absolute;
+  top:22px; left:22px; right:22px; bottom:22px;
+  border-top:1px solid rgba(14,155,138,.18);
+  border-left:1px solid rgba(14,155,138,.18);
+  border-bottom:1px solid rgba(201,168,76,.12);
+  border-right:1px solid rgba(201,168,76,.12);
+  border-radius:4px; pointer-events:none;
+}
+
+/* LOGOS */
+.logos { position:absolute; top:34px; left:0; right:0; display:flex; justify-content:space-between; padding:0 46px; z-index:5; }
+.lw { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:7px 15px; display:flex; align-items:center; }
+.lw img { height:46px; width:auto; object-fit:contain; }
+
+/* COVER */
+.cover-body { text-align:center; position:relative; z-index:2; }
+.eyebrow { font-size:10px; letter-spacing:5px; color:#0fc7b2; text-transform:uppercase; font-weight:700; margin-bottom:16px; }
+.cover-title { font-family:'Cinzel',serif; font-size:clamp(26px,5vw,62px); font-weight:900; line-height:1.08; color:#e8f0ff; text-shadow:0 0 80px rgba(14,155,138,.25); margin-bottom:6px; }
+.cover-title span { color:#0fc7b2; }
+.cover-sub { font-size:clamp(12px,1.6vw,18px); color:#c9a84c; font-weight:300; letter-spacing:3px; margin-bottom:26px; font-style:italic; }
+.divider { width:90px; height:2px; background:linear-gradient(90deg,transparent,#0fc7b2,#c9a84c,transparent); margin:0 auto 22px; }
+.badge { display:inline-block; padding:8px 26px; border:1px solid rgba(14,155,138,.35); border-radius:40px; font-size:11px; letter-spacing:3px; font-weight:700; color:#0fc7b2; background:rgba(14,155,138,.07); }
+
+/* SLIDE HEADER */
+.sh { text-align:center; margin-bottom:28px; }
+.sh .eye { font-size:13px; letter-spacing:5px; color:#0fc7b2; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
+.sh h2 { font-family:'Cinzel',serif; font-size:clamp(22px,3.2vw,42px); font-weight:700; color:#e8f0ff; }
+.sh h2 span { color:#0fc7b2; }
+.sh .bar { width:65px; height:3px; background:linear-gradient(90deg,#0fc7b2,#c9a84c); margin:11px auto 0; border-radius:2px; }
+
+/* ABOUT */
+.vm-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%; max-width:840px; margin-bottom:14px; }
+.vm { border:1px solid rgba(14,155,138,.22); border-radius:14px; padding:20px 22px; background:rgba(14,155,138,.04); }
+.vm.gold { border-color:rgba(201,168,76,.22); background:rgba(201,168,76,.04); }
+.vm-label { font-size:12px; letter-spacing:4px; color:#0fc7b2; text-transform:uppercase; font-weight:700; margin-bottom:9px; }
+.vm.gold .vm-label { color:#c9a84c; }
+.vm p { font-size:14.5px; line-height:1.75; color:#94aad0; }
+.fact-row { display:flex; gap:0; border:1px solid rgba(255,255,255,.07); border-radius:12px; overflow:hidden; width:100%; max-width:840px; }
+.fact { flex:1; padding:15px 10px; text-align:center; border-right:1px solid rgba(255,255,255,.07); }
+.fact:last-child { border-right:none; }
+.fact-n { font-family:'Cinzel',serif; font-size:30px; font-weight:900; color:#0fc7b2; }
+.fact-n.gold { color:#c9a84c; }
+.fact-l { font-size:12px; letter-spacing:2px; color:#6080a0; text-transform:uppercase; margin-top:2px; }
+
+/* PILLARS */
+.pillars { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%; max-width:980px; }
+.pillar { border:1px solid rgba(201,168,76,.2); border-radius:16px; padding:24px 18px; text-align:center; background:linear-gradient(160deg,rgba(20,58,110,.35),rgba(8,15,30,.5)); position:relative; overflow:hidden; transition:transform .3s, box-shadow .3s; }
+.pillar:hover { transform:translateY(-5px); box-shadow:0 16px 40px rgba(14,155,138,.12); }
+.pillar::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:3px; background:linear-gradient(90deg,#0fc7b2,#c9a84c); }
+.p-icon { font-size:34px; margin-bottom:11px; display:block; }
+.p-title { font-family:'Cinzel',serif; font-size:14px; font-weight:700; color:#c9a84c; letter-spacing:2px; text-transform:uppercase; margin-bottom:9px; }
+.p-text { font-size:13.5px; line-height:1.7; color:#94aad0; }
+.p-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:11px; justify-content:center; }
+.tag { font-size:11px; padding:2px 9px; border-radius:20px; background:rgba(14,155,138,.1); border:1px solid rgba(14,155,138,.28); color:#0fc7b2; font-weight:700; }
+
+/* MENTORS */
+.mentors { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; width:100%; max-width:1080px; }
+.mcard { border:1px solid rgba(30,80,150,.3); border-radius:14px; padding:18px 11px; text-align:center; background:rgba(255,255,255,.03); transition:transform .3s, border-color .3s; }
+.mcard:hover { transform:translateY(-4px); border-color:#0fc7b2; }
+.mcard.lead { border-color:rgba(201,168,76,.35); background:rgba(201,168,76,.05); }
+.mcard.lead:hover { border-color:#c9a84c; }
+.avatar { width:62px; height:62px; border-radius:50%; background:linear-gradient(135deg,#1a3a6e,#0e4a80); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:17px; font-weight:700; border:2px solid rgba(14,155,138,.35); }
+.mcard.lead .avatar { border-color:rgba(201,168,76,.5); }
+.m-name { font-size:13px; font-weight:700; color:#e8f0ff; margin-bottom:5px; line-height:1.35; }
+.m-role { font-size:11.5px; color:#0fc7b2; line-height:1.5; font-style:italic; }
+.mcard.lead .m-role { color:#c9a84c; }
+.mbadge { display:inline-block; margin-top:7px; font-size:11px; padding:2px 8px; border-radius:10px; background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.28); color:#c9a84c; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.mbadge.teal { background:rgba(14,155,138,.12); border-color:rgba(14,155,138,.28); color:#0fc7b2; }
+
+/* NAV */
+.nav { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px; z-index:100; background:rgba(8,15,30,.78); border:1px solid rgba(14,155,138,.22); border-radius:50px; padding:8px 20px; backdrop-filter:blur(14px); }
+.nbtn { width:34px; height:34px; border-radius:50%; border:1.5px solid rgba(14,155,138,.4); background:transparent; cursor:pointer; color:#0fc7b2; font-size:15px; display:flex; align-items:center; justify-content:center; transition:all .25s; }
+.nbtn:hover { background:rgba(14,155,138,.18); border-color:#0fc7b2; color:#fff; }
+.dots { display:flex; gap:7px; align-items:center; }
+.dot { width:7px; height:7px; border-radius:50%; background:rgba(148,170,208,.25); border:none; cursor:pointer; transition:all .3s; }
+.dot.active { background:#0fc7b2; width:20px; border-radius:4px; }
+.ctr { font-size:11px; letter-spacing:2px; color:#6080a0; font-weight:600; min-width:28px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- SLIDE 1 COVER -->
+  <div class="slide slide-cover active" id="s0">
+    <div class="bg-pattern"></div>
+    <div class="bg-grid"></div>
+    <div class="corner-accent top-left"></div>
+    <div class="corner-accent bottom-right"></div>
+    <div class="cover-orb orb1"></div>
+    <div class="cover-orb orb2"></div>
+    <div class="particle" style="width:4px;height:4px;background:var(--teal-light);left:10%;animation-duration:12s;animation-delay:0s;"></div>
+    <div class="particle" style="width:3px;height:3px;background:var(--gold);left:25%;animation-duration:18s;animation-delay:3s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:var(--teal);left:60%;animation-duration:15s;animation-delay:6s;"></div>
+    <div class="particle" style="width:3px;height:3px;background:var(--gold-light);left:80%;animation-duration:20s;animation-delay:1s;"></div>
+    <div class="particle" style="width:4px;height:4px;background:rgba(14,155,138,0.6);left:45%;animation-duration:14s;animation-delay:9s;"></div>
+    <div class="logos-row">
+      <div class="logo-box">
+        <img src="https://8khr67gk04.ufs.sh/f/zIEzptvTrmK5zuZegfvTrmK5chlRLqFs6Cve4IQUgYifHSXb" alt="Amrita Logo" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=&quot;color:var(--teal-light);font-family:Cinzel,serif;font-size:13px;font-weight:700;letter-spacing:2px;&quot;>AMRITA</span>'"/>
+      </div>
+      <div class="logo-box">
+        <img src="https://8khr67gk04.ufs.sh/f/zIEzptvTrmK55iwz2z7pIDx7McjZTk2yFJA8KUlXbmGdYqO0" alt="AAIBA Lab Logo" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=&quot;color:var(--gold-light);font-family:Cinzel,serif;font-size:13px;font-weight:700;letter-spacing:2px;&quot;>AAIBA LAB</span>'"/>
+      </div>
+    </div>
+    <div class="slide-content">
+      <div class="cover-center">
+        <div class="cover-tagline">Amrita School of Business · Coimbatore</div>
+        <div class="cover-title-main">Amrita Artificial<br><span>Intelligence &amp;</span><br>Business Analytics</div>
+        <div class="cover-divider"></div>
+        <div class="cover-subtitle">Driving Innovation through AI &amp; Analytics</div>
+        <div class="cover-desc">Where <span>Academia</span> Meets <span>Industry Excellence</span></div>
+        <div class="cover-year-badge">◆ &nbsp; Annual Report 2025 &nbsp; ◆</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 ABOUT -->
+  <div class="slide" id="s1">
+    <div class="sh"><div class="eye">Who We Are</div><h2>About <span>AAIBA Lab</span></h2><div class="bar"></div></div>
+    <div class="vm-row">
+      <div class="vm"><div class="vm-label">🔭 Vision</div><p>Foster a prosperous, responsible, and sustainable future through transformative, value-based education in AI and analytics — driving societal engagement and innovation.</p></div>
+      <div class="vm gold"><div class="vm-label">🎯 Mission</div><p>Empower students through immersive AI education, impactful research, and specialized training — addressing real-world challenges for MSMEs, NGOs, and industry.</p></div>
+    </div>
+    <div class="fact-row">
+      <div class="fact"><div class="fact-n">3</div><div class="fact-l">Core Pillars</div></div>
+      <div class="fact"><div class="fact-n gold">1st</div><div class="fact-l">Startup Equivalent</div></div>
+      <div class="fact"><div class="fact-n">5+</div><div class="fact-l">Industry Partners</div></div>
+      <div class="fact"><div class="fact-n gold">∞</div><div class="fact-l">Growth Engineers</div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 PILLARS -->
+  <div class="slide" id="s2">
+    <div class="sh"><div class="eye">What Drives Us</div><h2>Our <span>Core Pillars</span></h2><div class="bar"></div></div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="p-icon">🔬</span>
+        <div class="p-title">Advanced Research</div>
+        <div class="p-text">Graph-Augmented RAG, AI Hyper-Personalization for MSMEs &amp; NGOs, and Flexible Knowledge Management Architectures.</div>
+        <div class="p-tags"><span class="tag">Graph RAG</span><span class="tag">LLMs</span><span class="tag">Knowledge Graphs</span></div>
+      </div>
+      <div class="pillar">
+        <span class="p-icon">🎓</span>
+        <div class="p-title">Professional Training</div>
+        <div class="p-text">Faculty Development (FDP) &amp; Executive Programs (MDP) covering Python, ML, Deep Learning, GenAI, and Agentic AI for business.</div>
+        <div class="p-tags"><span class="tag">Python</span><span class="tag">GenAI</span><span class="tag">FDP / MDP</span></div>
+      </div>
+      <div class="pillar">
+        <span class="p-icon">📜</span>
+        <div class="p-title">Certification Courses</div>
+        <div class="p-text">Short, intensive programs in statistics, NLP, multivariate analysis, time series forecasting, data visualization, and Snowflake.</div>
+        <div class="p-tags"><span class="tag">NLP</span><span class="tag">ML</span><span class="tag">Snowflake</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 TEAM -->
+  <div class="slide" id="s3">
+    <div class="sh"><div class="eye">The People Behind AAIBA</div><h2>Mentor &amp; <span>Leadership Team</span></h2><div class="bar"></div></div>
+
+    <!-- Mentor -->
+    <div style="width:100%;max-width:900px;margin-bottom:20px;">
+      <div style="font-size:10px;letter-spacing:4px;color:#0fc7b2;text-transform:uppercase;font-weight:700;margin-bottom:10px;text-align:center;">Mentor</div>
+      <div style="display:flex;justify-content:center;">
+        <div class="mcard lead" style="max-width:320px;width:100%;padding:22px 28px;display:flex;flex-direction:column;align-items:center;">
+          <div class="avatar" style="width:72px;height:72px;font-size:20px;">PP</div>
+          <div class="m-name" style="font-size:13px;">Dr. Prashobhan Palakkeel</div>
+          <div class="m-role" style="color:#c9a84c;margin-top:4px;">Coordinator &amp; Principal Analyst, AAIBA Lab</div>
+          <div class="m-role" style="color:#c9a84c;">Area Chair – AI &amp; BA, ASB</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div style="width:100%;max-width:900px;">
+      <div style="font-size:10px;letter-spacing:4px;color:#0fc7b2;text-transform:uppercase;font-weight:700;margin-bottom:10px;text-align:center;">AAIBA Team 2026–27</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+        <div class="mcard" style="border-color:rgba(14,155,138,.3);">
+          <div class="avatar" style="background:linear-gradient(135deg,#1a5c4a,#1a3a6e);border-color:rgba(14,155,138,.5);">MV</div>
+          <div class="m-name">Malavika Venugopal</div>
+          <div class="m-role" style="color:#0fc7b2;">President</div>
+          <div class="m-role" style="color:#94aad0;margin-top:3px;font-style:normal;font-size:10px;">Tech Lead, AmriDev</div>
+          <div class="mbadge teal" style="margin-top:8px;">President</div>
+        </div>
+        <div class="mcard" style="border-color:rgba(14,155,138,.3);">
+          <div class="avatar" style="background:linear-gradient(135deg,#2a1a5e,#1a3a6e);border-color:rgba(14,155,138,.5);">ZA</div>
+          <div class="m-name">Z Aadhil</div>
+          <div class="m-role" style="color:#0fc7b2;">Secretary</div>
+          <div class="m-role" style="color:#94aad0;margin-top:3px;font-style:normal;font-size:10px;">Developer, AmriDev</div>
+          <div class="mbadge teal" style="margin-top:8px;">Secretary</div>
+        </div>
+        <div class="mcard" style="border-color:rgba(14,155,138,.3);">
+          <div class="avatar" style="background:linear-gradient(135deg,#1a3a5e,#0e4a80);border-color:rgba(14,155,138,.5);">SV</div>
+          <div class="m-name">Srivathsan V</div>
+          <div class="m-role" style="color:#0fc7b2;">Coordinator</div>
+          <div class="m-role" style="color:#94aad0;margin-top:3px;font-style:normal;font-size:10px;">Developer, AmriDev</div>
+          <div class="mbadge teal" style="margin-top:8px;">Coordinator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <button class="nbtn" onclick="go(-1)">&#8592;</button>
+  <div class="dots">
+    <button class="dot active" onclick="set(0)"></button>
+    <button class="dot" onclick="set(1)"></button>
+    <button class="dot" onclick="set(2)"></button>
+    <button class="dot" onclick="set(3)"></button>
+  </div>
+  <span class="ctr" id="ctr">1/4</span>
+  <button class="nbtn" onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+let cur=0;
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.dot');
+function set(n){
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  setTimeout(()=>slides[cur].classList.remove('out'),500);
+  cur=n;
+  slides[cur].classList.add('active');
+  dots.forEach((d,i)=>d.classList.toggle('active',i===cur));
+  document.getElementById('ctr').textContent=(cur+1)+'/4';
+}
+function go(d){set((cur+d+4)%4);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(d<0?1:-1);});
+</script>
+</body>
+</html>
